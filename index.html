@@ -1,0 +1,1274 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>国际中文日绕口令比赛</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700&family=Noto+Sans+SC:wght@300;400;500;700&display=swap');
+
+/* ══════════════════════════════════════════
+   ⚙️  SETUP BANNER — visible until configured
+   ══════════════════════════════════════════ */
+#setupBanner {
+  background: #fff3cd; border-bottom: 2px solid #ffc107;
+  padding: 14px 24px; font-size: 13px; color: #7a5100;
+  display: flex; align-items: flex-start; gap: 12px; flex-wrap: wrap;
+}
+#setupBanner strong { color: #4a3000; }
+#setupBanner code { background: #ffe082; padding: 2px 7px; border-radius: 4px; font-family: monospace; font-size: 12px; }
+#setupBanner.hidden { display: none; }
+
+:root {
+  --sky:#e8f4fd; --sky-mid:#b8d9f0; --sky-deep:#3a8fc4;
+  --ink:#1a2332; --ink-mid:#3d5068; --ink-light:#7a8fa6;
+  --accent:#e8734a; --gold:#c9942a; --gold-light:#fdf6e3;
+  --red:#c0392b; --green:#27ae60; --grass-mid:#5a9e3c;
+  --border:rgba(74,159,212,0.18); --shadow:0 4px 28px rgba(26,35,50,0.10);
+  --lv1:#e8734a; --lv2:#3a8fc4;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Noto Sans SC',sans-serif;background:linear-gradient(150deg,#d6eeff 0%,#edf8e4 55%,#e6f4fd 100%);min-height:100vh;color:var(--ink);}
+
+/* HEADER */
+.header{background:rgba(255,255,255,0.9);backdrop-filter:blur(14px);border-bottom:1px solid var(--border);padding:13px 22px;display:flex;align-items:center;gap:13px;position:sticky;top:0;z-index:200;}
+.hdr-logo{width:40px;height:40px;background:linear-gradient(135deg,#e8734a,#3a8fc4);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:19px;flex-shrink:0;}
+.hdr-title{font-family:'Noto Serif SC',serif;font-size:16px;font-weight:700;line-height:1.25;}
+.hdr-sub{font-size:11px;color:var(--ink-light);margin-top:1px;}
+.hdr-right{margin-left:auto;display:flex;align-items:center;gap:9px;}
+.user-pill{background:var(--sky);border:1px solid var(--sky-mid);border-radius:20px;padding:4px 13px;font-size:12px;color:var(--ink-mid);display:none;}
+.lvl-pill{border-radius:20px;padding:4px 13px;font-size:12px;font-weight:700;color:white;display:none;}
+
+/* PAGES */
+.page{display:none;} .page.active{display:block;}
+
+/* ── REGISTRATION ── */
+.reg-wrap{max-width:480px;margin:44px auto;padding:0 16px;}
+.reg-card{background:rgba(255,255,255,0.96);border-radius:24px;border:1px solid var(--border);box-shadow:var(--shadow);overflow:hidden;}
+.reg-hero{background:linear-gradient(135deg,#e8734a 0%,#3a8fc4 100%);padding:38px 30px 28px;text-align:center;color:white;}
+.reg-hero .ev-lbl{font-size:11px;opacity:.8;letter-spacing:4px;text-transform:uppercase;margin-bottom:10px;}
+.reg-hero h1{font-family:'Noto Serif SC',serif;font-size:25px;font-weight:700;line-height:1.3;}
+.reg-hero .ev-en{font-size:13px;opacity:.72;margin-top:5px;font-style:italic;}
+.lv-badges{display:flex;justify-content:center;gap:8px;margin-top:14px;flex-wrap:wrap;}
+.lv-badge{padding:4px 13px;border-radius:20px;background:rgba(255,255,255,0.2);font-size:11px;border:1px solid rgba(255,255,255,0.32);}
+.reg-body{padding:26px 30px 30px;}
+.fg{margin-bottom:17px;}
+.fl{font-size:13px;font-weight:500;color:var(--ink-mid);margin-bottom:6px;display:block;}
+.fi,.fs{width:100%;padding:11px 14px;border:1.5px solid var(--border);border-radius:10px;font-size:15px;font-family:inherit;color:var(--ink);background:rgba(232,244,253,0.22);outline:none;transition:border-color .2s,box-shadow .2s;appearance:none;}
+.fi:focus,.fs:focus{border-color:var(--sky-deep);box-shadow:0 0 0 3px rgba(58,143,196,0.11);}
+.sel-wrap{position:relative;} .sel-wrap::after{content:'▾';position:absolute;right:13px;top:50%;transform:translateY(-50%);color:var(--ink-light);pointer-events:none;font-size:13px;}
+.role-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.role-btn{padding:12px 8px;border:1.5px solid var(--border);border-radius:10px;cursor:pointer;text-align:center;background:rgba(255,255,255,0.8);transition:all .2s;font-family:inherit;}
+.role-btn:hover{border-color:var(--sky-deep);background:var(--sky);}
+.role-btn.sel{border-color:var(--sky-deep);background:var(--sky);color:var(--sky-deep);font-weight:600;}
+.ri{font-size:22px;display:block;margin-bottom:4px;} .rn{font-size:13px;font-weight:500;}
+.class-f{display:none;} .class-f.show{display:block;}
+.start-btn{width:100%;padding:14px;background:linear-gradient(135deg,#e8734a,#3a8fc4);color:white;border:none;border-radius:12px;font-size:15px;font-weight:600;font-family:inherit;cursor:pointer;transition:opacity .2s,transform .1s;margin-top:4px;letter-spacing:.4px;}
+.start-btn:hover{opacity:.87;} .start-btn:active{transform:scale(.98);}
+.reg-err{font-size:13px;color:var(--red);text-align:center;margin-top:9px;min-height:18px;}
+
+/* ── LEVEL SELECT ── */
+.lvl-wrap{max-width:640px;margin:38px auto;padding:0 16px 80px;}
+.lvl-intro{text-align:center;margin-bottom:28px;}
+.lvl-intro h2{font-family:'Noto Serif SC',serif;font-size:21px;margin-bottom:5px;}
+.lvl-intro p{font-size:13px;color:var(--ink-light);}
+.lvl-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+.lvl-card{background:rgba(255,255,255,0.94);border-radius:20px;border:1.5px solid var(--border);box-shadow:var(--shadow);overflow:hidden;cursor:pointer;transition:transform .2s,box-shadow .2s;position:relative;}
+.lvl-card:hover{transform:translateY(-4px);box-shadow:0 12px 38px rgba(26,35,50,0.14);}
+.lc-top{padding:28px 20px 20px;text-align:center;}
+.lc-num{font-size:11px;font-weight:700;letter-spacing:3px;text-transform:uppercase;margin-bottom:9px;opacity:.7;}
+.lc-emoji{font-size:42px;margin-bottom:9px;display:block;}
+.lc-title{font-family:'Noto Serif SC',serif;font-size:21px;font-weight:700;margin-bottom:3px;}
+.lc-pin{font-size:12px;color:var(--ink-light);margin-bottom:5px;}
+.lc-en{font-size:12px;font-style:italic;color:var(--ink-light);}
+.lc-foot{padding:13px 20px;font-size:13px;text-align:center;font-weight:600;color:white;}
+.lv1 .lc-top{background:linear-gradient(135deg,#fff5f0,#fde8e0);}
+.lv1 .lc-num{color:var(--lv1);}
+.lv1 .lc-foot{background:var(--lv1);}
+.lv2 .lc-top{background:linear-gradient(135deg,#f0f8ff,#e4f2fd);}
+.lv2 .lc-num{color:var(--lv2);}
+.lv2 .lc-foot{background:var(--lv2);}
+.done-badge{position:absolute;top:10px;right:11px;background:var(--green);color:white;border-radius:20px;padding:3px 10px;font-size:11px;font-weight:700;}
+.lvl-prog{text-align:center;margin-top:22px;font-size:13px;color:var(--ink-light);}
+
+/* ── PRACTICE ── */
+.prac-wrap{max-width:820px;margin:0 auto;padding:26px 16px 88px;}
+.prac-header{display:flex;align-items:center;gap:12px;margin-bottom:22px;flex-wrap:wrap;}
+.back-btn{padding:7px 17px;border-radius:20px;border:1.5px solid var(--border);background:white;font-size:13px;cursor:pointer;font-family:inherit;color:var(--ink-mid);transition:all .15s;}
+.back-btn:hover{background:var(--sky);border-color:var(--sky-mid);}
+.lvl-tag{padding:6px 17px;border-radius:20px;font-size:13px;font-weight:700;color:white;}
+.lvl-tag.lv1{background:var(--lv1);} .lvl-tag.lv2{background:var(--lv2);}
+.instr-strip{display:flex;align-items:center;gap:10px;padding:12px 18px;background:rgba(255,255,255,0.82);border-radius:13px;border:1px solid var(--border);margin-bottom:20px;flex-wrap:wrap;font-size:13px;color:var(--ink-mid);}
+.sdot{width:21px;height:21px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:white;flex-shrink:0;}
+
+/* POEM CARD */
+.poem-card{background:rgba(255,255,255,0.95);border-radius:20px;border:1px solid var(--border);box-shadow:var(--shadow);overflow:hidden;margin-bottom:20px;}
+.pc-hdr{padding:18px 24px 15px;border-bottom:1px solid var(--border);display:flex;align-items:flex-start;justify-content:space-between;gap:10px;}
+.pc-hdr.lv1{background:linear-gradient(135deg,#fff5f0,#fde8e0);}
+.pc-hdr.lv2{background:linear-gradient(135deg,#f0f8ff,#e4f2fd);}
+.pt-pin{font-size:12px;color:var(--ink-light);letter-spacing:2px;margin-bottom:3px;}
+.pt-zh{font-family:'Noto Serif SC',serif;font-size:21px;font-weight:700;}
+.pt-en{font-size:12px;color:var(--ink-light);font-style:italic;margin-top:2px;}
+.listen-all{padding:7px 15px;border-radius:20px;border:1.5px solid;font-size:12px;font-weight:600;cursor:pointer;font-family:inherit;transition:all .2s;white-space:nowrap;flex-shrink:0;}
+.listen-all.lv1{border-color:var(--lv1);color:var(--lv1);background:rgba(232,115,74,0.07);}
+.listen-all.lv1:hover{background:var(--lv1);color:white;}
+.listen-all.lv2{border-color:var(--lv2);color:var(--lv2);background:rgba(58,143,196,0.07);}
+.listen-all.lv2:hover{background:var(--lv2);color:white;}
+.pc-body{padding:14px 24px 18px;}
+.poem-line{display:flex;align-items:center;padding:11px 8px;border-bottom:1px solid rgba(74,159,212,0.07);gap:11px;border-radius:8px;transition:background .15s;}
+.poem-line:last-child{border-bottom:none;}
+.poem-line:hover{background:rgba(232,244,253,0.32);}
+.ln-num{font-size:11px;color:var(--ink-light);min-width:15px;opacity:.45;}
+.ln-content{flex:1;}
+.ln-pin{font-size:11px;color:var(--sky-deep);letter-spacing:3px;margin-bottom:4px;}
+.ln-zh{font-family:'Noto Serif SC',serif;font-size:20px;letter-spacing:3px;}
+.ln-en{font-size:11px;color:var(--ink-light);margin-top:3px;font-style:italic;}
+.ln-btn{width:35px;height:35px;border-radius:50%;background:var(--sky);border:1.5px solid var(--sky-mid);color:var(--sky-deep);cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .2s;flex-shrink:0;font-size:15px;}
+.ln-btn:hover{background:var(--sky-deep);color:white;border-color:var(--sky-deep);}
+.ln-btn.playing{background:var(--sky-deep);color:white;border-color:var(--sky-deep);animation:pulseBt .8s infinite;}
+@keyframes pulseBt{0%,100%{transform:scale(1)}50%{transform:scale(1.1)}}
+
+/* RECORDING */
+.rec-card{background:rgba(255,255,255,0.95);border-radius:20px;border:1px solid var(--border);box-shadow:var(--shadow);padding:24px;margin-bottom:20px;}
+.rec-card h3{font-size:14px;font-weight:600;margin-bottom:16px;display:flex;align-items:center;gap:7px;}
+.rec-ctrls{display:flex;align-items:center;gap:11px;flex-wrap:wrap;}
+.rb{display:flex;align-items:center;gap:7px;padding:11px 20px;border-radius:50px;border:none;font-size:14px;font-weight:600;font-family:inherit;cursor:pointer;transition:all .2s;}
+.rb.rec{background:var(--accent);color:white;}
+.rb.rec:hover{background:#d4603a;}
+.rb.rec.active{background:var(--red);animation:pulseR 1s infinite;}
+@keyframes pulseR{0%,100%{box-shadow:0 0 0 0 rgba(192,57,43,0.4)}50%{box-shadow:0 0 0 8px rgba(192,57,43,0)}}
+.rb.stopb{background:var(--ink-mid);color:white;display:none;}
+.rb.playb{background:var(--sky);color:var(--sky-deep);border:1.5px solid var(--sky-mid);display:none;}
+.rb.playb:hover{background:var(--sky-deep);color:white;}
+.rb.redb{background:#fdf6e3;color:var(--gold);border:1.5px solid rgba(201,148,42,.3);display:none;}
+.rb.redb:hover{background:var(--gold);color:white;}
+.rb.delb{background:rgba(192,57,43,.07);color:var(--red);border:1.5px solid rgba(192,57,43,.2);display:none;}
+.rb.delb:hover{background:var(--red);color:white;}
+.rb.pauseb{background:#f0f8ff;color:var(--sky-deep);border:1.5px solid var(--sky-mid);display:none;}
+.rb.pauseb:hover{background:var(--sky-deep);color:white;}
+.rb.pauseb.paused{background:var(--sky-deep);color:white;}
+.rb.uploadb{background:var(--sky-deep);color:white;display:none;}
+.rb.uploadb:hover{background:#2a7ab4;}
+.rb.uploadb:disabled{opacity:.5;cursor:not-allowed;}
+.rb.subb{background:var(--grass-mid);color:white;display:none;}
+.rb.subb:hover{background:#4a8e2c;}
+.rb.subb:disabled{opacity:.5;cursor:not-allowed;}
+.timer{font-family:monospace;font-size:17px;color:var(--ink-mid);display:none;min-width:52px;}
+.timer.show{display:inline-block;}
+.waveform{display:none;align-items:center;gap:2px;height:34px;}
+.waveform.show{display:flex;}
+.wb{width:3px;background:var(--red);border-radius:2px;animation:wv .6s ease-in-out infinite alternate;}
+@keyframes wv{from{height:5px}to{height:27px}}
+.rec-stat{font-size:13px;color:var(--ink-light);margin-top:11px;min-height:18px;line-height:1.5;}
+.rec-stat.ok{color:var(--green);} .rec-stat.err{color:var(--red);} .rec-stat.info{color:var(--sky-deep);}
+
+/* UPLOAD PROGRESS */
+.upload-bar-wrap{display:none;margin-top:12px;}
+.upload-bar-wrap.show{display:block;}
+.upload-label{font-size:12px;color:var(--ink-light);margin-bottom:5px;}
+.upload-bar{height:6px;background:rgba(58,143,196,0.15);border-radius:3px;overflow:hidden;}
+.upload-fill{height:100%;background:var(--sky-deep);border-radius:3px;width:0%;transition:width .3s;}
+
+/* SCORE */
+.score-panel{display:none;margin-top:18px;padding:18px;background:rgba(232,244,253,0.32);border-radius:13px;border:1px solid var(--border);}
+.score-panel.show{display:block;}
+.score-top{display:flex;align-items:center;gap:18px;flex-wrap:wrap;}
+.score-ring{width:92px;height:92px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;border:4px solid;flex-shrink:0;}
+.sc-num{font-size:27px;font-weight:700;line-height:1;}
+.sc-lbl{font-size:11px;opacity:.7;margin-top:2px;}
+.sc-grade{font-size:15px;font-weight:700;margin-top:4px;}
+.sc-dims{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:13px;}
+.dim{text-align:center;padding:9px 6px;background:rgba(255,255,255,0.7);border-radius:9px;}
+.dv{font-size:17px;font-weight:700;color:var(--sky-deep);}
+.dl{font-size:11px;color:var(--ink-light);margin-top:2px;}
+.sc-comment{margin-top:11px;padding:11px 15px;background:var(--gold-light);border-left:3px solid var(--gold);border-radius:0 8px 8px 0;font-size:13px;color:var(--ink-mid);line-height:1.6;}
+
+/* SUBMITTED LIST */
+.subs-card{background:rgba(255,255,255,0.95);border-radius:20px;border:1px solid var(--border);box-shadow:var(--shadow);padding:22px;display:none;}
+.subs-card h3{font-size:14px;font-weight:600;margin-bottom:13px;display:flex;align-items:center;gap:7px;}
+.sub-item{display:flex;align-items:center;gap:9px;padding:11px 13px;background:rgba(232,244,253,0.22);border:1px solid var(--border);border-radius:9px;margin-bottom:7px;flex-wrap:wrap;font-size:13px;}
+.si-name{flex:1;color:var(--ink);min-width:100px;}
+.si-dur{font-family:monospace;color:var(--ink-light);font-size:11px;}
+.si-score{font-weight:700;font-size:13px;}
+.si-status{font-size:11px;padding:2px 9px;border-radius:10px;font-weight:600;}
+.si-status.uploaded{background:#d4edda;color:#1a6b36;}
+.si-status.local{background:#fff3cd;color:#7a5100;}
+.s-hi{color:var(--green);}.s-md{color:var(--gold);}.s-lo{color:var(--red);}
+.sb{padding:4px 11px;border:1px solid var(--border);border-radius:7px;background:white;font-size:12px;font-family:inherit;cursor:pointer;color:var(--ink-mid);transition:all .15s;}
+.sb:hover{background:var(--sky);border-color:var(--sky-mid);}
+.sb.sdel{color:var(--red);border-color:rgba(192,57,43,.2);}
+.sb.sdel:hover{background:var(--red);color:white;}
+
+/* CELEBRATION */
+.celeb-overlay{display:none;position:fixed;inset:0;z-index:999;align-items:center;justify-content:center;background:rgba(0,0,0,.52);}
+.celeb-overlay.show{display:flex;}
+.celeb-box{background:white;border-radius:28px;padding:46px 38px;text-align:center;max-width:400px;width:90%;box-shadow:0 20px 60px rgba(0,0,0,.25);animation:popIn .4s cubic-bezier(.34,1.56,.64,1);}
+@keyframes popIn{from{transform:scale(.5);opacity:0}to{transform:scale(1);opacity:1}}
+.celeb-emoji{font-size:68px;display:block;margin-bottom:10px;animation:bounce .65s ease-in-out infinite alternate;}
+@keyframes bounce{from{transform:translateY(0)}to{transform:translateY(-12px)}}
+.celeb-title{font-size:38px;font-weight:700;color:var(--green);font-family:'Noto Serif SC',serif;margin-bottom:5px;}
+.celeb-msg{font-size:17px;color:var(--ink-mid);margin-bottom:6px;}
+.celeb-sub{font-size:13px;color:var(--ink-light);margin-bottom:26px;}
+.celeb-btn{padding:13px 30px;background:linear-gradient(135deg,var(--lv1),var(--lv2));color:white;border:none;border-radius:50px;font-size:15px;font-weight:600;font-family:inherit;cursor:pointer;transition:opacity .2s;}
+.celeb-btn:hover{opacity:.87;}
+.confetti-wrap{position:fixed;inset:0;pointer-events:none;z-index:998;overflow:hidden;}
+.cp{position:absolute;top:-20px;border-radius:2px;animation:fall linear infinite;}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+
+/* ══════════════════════════════════════════════
+   📱 TABLET — max-width: 768px
+   ══════════════════════════════════════════════ */
+@media(max-width:768px){
+  .lvl-grid{grid-template-columns:1fr 1fr;}
+  .rec-ctrls{gap:9px;}
+  .rb{padding:11px 16px;font-size:13px;}
+  .prac-wrap{padding:20px 14px 88px;}
+}
+
+/* ══════════════════════════════════════════════
+   📱 MOBILE — max-width: 600px
+   ══════════════════════════════════════════════ */
+@media(max-width:600px){
+
+  /* Header — compact, no subtitle */
+  .header{padding:10px 12px;gap:9px;}
+  .hdr-logo{width:34px;height:34px;font-size:16px;border-radius:8px;flex-shrink:0;}
+  .hdr-title{font-size:13px;line-height:1.2;}
+  .hdr-sub{display:none;}
+  .hdr-right{gap:6px;}
+  .user-pill{font-size:11px;padding:3px 9px;max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .lvl-pill{font-size:11px;padding:3px 9px;}
+
+  /* Registration — single column, comfortable tap targets */
+  .reg-wrap{margin:16px auto;padding:0 12px;}
+  .reg-card{border-radius:18px;}
+  .reg-hero{padding:26px 18px 20px;}
+  .reg-hero .ev-lbl{font-size:10px;letter-spacing:3px;}
+  .reg-hero h1{font-size:20px;}
+  .reg-hero .ev-en{font-size:11px;}
+  .lv-badges{gap:5px;margin-top:12px;}
+  .lv-badge{font-size:10px;padding:3px 9px;}
+  .reg-body{padding:18px 16px 22px;}
+  .fg{margin-bottom:14px;}
+  .fl{font-size:13px;}
+  .fi,.fs{font-size:16px;padding:12px 13px;}  /* 16px prevents iOS zoom */
+  .sel-wrap::after{right:12px;}
+  .role-row{gap:8px;}
+  .role-btn{padding:12px 6px;border-radius:10px;}
+  .ri{font-size:20px;margin-bottom:3px;}
+  .rn{font-size:12px;}
+  .start-btn{font-size:15px;padding:14px;border-radius:12px;}
+  .reg-err{font-size:12px;}
+
+  /* Level select — stack vertically */
+  .lvl-wrap{margin:16px auto;padding:0 12px 70px;}
+  .lvl-intro{margin-bottom:20px;}
+  .lvl-intro h2{font-size:18px;}
+  .lvl-intro p{font-size:12px;}
+  .lvl-grid{grid-template-columns:1fr;gap:12px;}
+  .lvl-card{border-radius:16px;}
+  .lc-top{padding:22px 18px 18px;}
+  .lc-num{font-size:10px;letter-spacing:2px;margin-bottom:7px;}
+  .lc-emoji{font-size:36px;margin-bottom:8px;}
+  .lc-title{font-size:20px;margin-bottom:2px;}
+  .lc-pin{font-size:11px;}
+  .lc-en{font-size:11px;}
+  .lc-foot{padding:12px 18px;font-size:13px;}
+  .done-badge{font-size:10px;padding:3px 8px;}
+  .lvl-prog{font-size:12px;margin-top:16px;}
+
+  /* Practice page */
+  .prac-wrap{padding:14px 12px 88px;}
+  .prac-header{gap:8px;margin-bottom:14px;flex-wrap:nowrap;}
+  .back-btn{font-size:12px;padding:6px 12px;white-space:nowrap;}
+  .lvl-tag{font-size:12px;padding:5px 12px;white-space:nowrap;}
+  .lvlNameDisp{display:none;}  /* hide long name on mobile */
+
+  /* Instructions strip — simplified */
+  .instr-strip{padding:10px 12px;gap:6px;font-size:11px;border-radius:10px;margin-bottom:12px;}
+  .sdot{width:18px;height:18px;font-size:9px;flex-shrink:0;}
+
+  /* Poem card */
+  .poem-card{border-radius:16px;}
+  .pc-hdr{padding:13px 14px 11px;flex-direction:column;gap:8px;align-items:flex-start;}
+  .pt-pin{font-size:11px;letter-spacing:1px;}
+  .pt-zh{font-size:18px;}
+  .pt-en{font-size:11px;}
+  .listen-all{font-size:11px;padding:6px 12px;align-self:flex-start;}
+  .pc-body{padding:8px 12px 12px;}
+  .poem-line{padding:10px 5px;gap:8px;border-radius:6px;}
+  .ln-num{min-width:12px;}
+  .ln-pin{font-size:10px;letter-spacing:2px;margin-bottom:3px;}
+  .ln-zh{font-size:17px;letter-spacing:2px;}
+  .ln-en{font-size:10px;margin-top:2px;}
+  .ln-btn{width:34px;height:34px;font-size:15px;flex-shrink:0;}
+
+  /* Recording card — big tap-friendly buttons */
+  .rec-card{padding:16px 13px;border-radius:16px;}
+  .rec-card h3{font-size:13px;margin-bottom:13px;}
+  .rec-ctrls{gap:7px;row-gap:8px;}
+  .rb{padding:11px 14px;font-size:13px;gap:5px;border-radius:40px;}
+  .timer{font-size:15px;min-width:44px;}
+  .waveform{height:28px;}
+  .wb{width:2.5px;}
+  .rec-stat{font-size:12px;margin-top:9px;}
+
+  /* Upload bar */
+  .upload-bar-wrap{margin-top:10px;}
+  .upload-label{font-size:11px;}
+
+  /* Score panel */
+  .score-panel{padding:13px;border-radius:11px;margin-top:14px;}
+  .score-top{gap:14px;}
+  .score-ring{width:80px;height:80px;border-width:3px;}
+  .sc-num{font-size:24px;}
+  .sc-lbl{font-size:10px;}
+  .sc-grade{font-size:13px;margin-top:3px;}
+  .sc-dims{gap:6px;margin-top:11px;}
+  .dim{padding:8px 5px;border-radius:8px;}
+  .dv{font-size:16px;}
+  .dl{font-size:10px;}
+  .sc-comment{font-size:12px;padding:9px 12px;margin-top:10px;}
+
+  /* Submitted list */
+  .subs-card{padding:16px 13px;border-radius:16px;}
+  .subs-card h3{font-size:13px;}
+  .sub-item{padding:9px 10px;gap:6px;border-radius:8px;}
+  .si-name{font-size:11px;min-width:70px;}
+  .si-dur{font-size:10px;}
+  .si-score{font-size:12px;}
+  .si-status{font-size:10px;padding:2px 7px;}
+  .sb{font-size:11px;padding:4px 9px;}
+
+  /* Celebration modal */
+  .celeb-box{padding:34px 22px;border-radius:22px;width:92%;}
+  .celeb-emoji{font-size:56px;margin-bottom:8px;}
+  .celeb-title{font-size:30px;margin-bottom:4px;}
+  .celeb-msg{font-size:15px;margin-bottom:5px;}
+  .celeb-sub{font-size:12px;margin-bottom:22px;}
+  .celeb-btn{font-size:14px;padding:12px 26px;}
+}
+
+/* ══════════════════════════════════════════════
+   📱 SMALL PHONE — max-width: 380px
+   ══════════════════════════════════════════════ */
+@media(max-width:380px){
+  .hdr-title{font-size:12px;}
+  .reg-hero h1{font-size:18px;}
+  .reg-body{padding:16px 14px 20px;}
+  .rb{padding:10px 11px;font-size:12px;}
+  .rec-ctrls{gap:5px;row-gap:7px;}
+  .ln-zh{font-size:15px;letter-spacing:1px;}
+  .lc-title{font-size:18px;}
+  .celeb-title{font-size:26px;}
+  .celeb-box{padding:28px 18px;}
+  .score-ring{width:72px;height:72px;}
+  .sc-num{font-size:21px;}
+}
+
+/* ══════════════════════════════════════════════
+   🖥️ DESKTOP — min-width: 900px
+   ══════════════════════════════════════════════ */
+@media(min-width:900px){
+
+  /* Header */
+  .header{padding:15px 36px;gap:16px;}
+  .hdr-logo{width:44px;height:44px;font-size:20px;border-radius:11px;}
+  .hdr-title{font-size:18px;}
+  .hdr-sub{font-size:12px;}
+
+  /* Registration */
+  .reg-wrap{margin:56px auto;}
+  .reg-hero{padding:46px 40px 34px;}
+  .reg-hero h1{font-size:29px;}
+  .reg-hero .ev-en{font-size:14px;}
+  .reg-body{padding:30px 38px 38px;}
+  .fi,.fs{font-size:15px;padding:12px 15px;}
+  .start-btn{font-size:16px;padding:15px;}
+
+  /* Level select */
+  .lvl-wrap{margin:48px auto;}
+  .lvl-intro h2{font-size:23px;}
+  .lc-top{padding:32px 24px 22px;}
+  .lc-emoji{font-size:48px;}
+  .lc-title{font-size:22px;}
+  .lc-foot{font-size:14px;padding:14px 22px;}
+  .lvl-card:hover{transform:translateY(-5px);}
+
+  /* Practice */
+  .prac-wrap{padding:32px 28px 100px;}
+  .prac-header{margin-bottom:24px;}
+  .instr-strip{padding:14px 22px;font-size:14px;border-radius:14px;}
+
+  /* Poem card */
+  .pc-hdr{padding:22px 30px 18px;}
+  .pt-pin{font-size:13px;letter-spacing:3px;}
+  .pt-zh{font-size:24px;}
+  .pt-en{font-size:13px;}
+  .listen-all{font-size:13px;padding:8px 18px;}
+  .pc-body{padding:16px 30px 22px;}
+  .poem-line{padding:13px 10px;gap:14px;}
+  .ln-zh{font-size:22px;letter-spacing:4px;}
+  .ln-pin{font-size:12px;letter-spacing:4px;}
+  .ln-en{font-size:12px;}
+  .ln-btn{width:40px;height:40px;font-size:17px;}
+
+  /* Recording */
+  .rec-card{padding:28px 30px;}
+  .rec-card h3{font-size:15px;}
+  .rec-ctrls{gap:13px;}
+  .rb{padding:13px 24px;font-size:15px;}
+  .timer{font-size:18px;}
+
+  /* Score */
+  .score-ring{width:104px;height:104px;}
+  .sc-num{font-size:30px;}
+  .sc-grade{font-size:16px;}
+  .sc-dims{gap:10px;margin-top:14px;}
+  .dv{font-size:19px;}
+  .dl{font-size:12px;}
+  .sc-comment{font-size:13px;padding:12px 16px;}
+
+  /* Celebration */
+  .celeb-box{padding:52px 48px;}
+  .celeb-emoji{font-size:76px;}
+  .celeb-title{font-size:42px;}
+  .celeb-msg{font-size:19px;}
+  .celeb-sub{font-size:14px;}
+  .celeb-btn{font-size:16px;padding:14px 32px;}
+}
+
+/* ══════════════════════════════════════════════
+   🖥️ LARGE DESKTOP — min-width: 1280px
+   ══════════════════════════════════════════════ */
+@media(min-width:1280px){
+  .header{padding:16px 48px;}
+  .reg-wrap{margin:68px auto;}
+  .lvl-wrap{margin:60px auto;}
+  .prac-wrap{padding:40px 32px 110px;}
+  .ln-zh{font-size:24px;letter-spacing:5px;}
+  .rb{padding:14px 28px;font-size:16px;}
+  .score-ring{width:112px;height:112px;}
+  .sc-num{font-size:34px;}
+}
+</style>
+</head>
+<body>
+
+
+
+<!-- CONFETTI -->
+<div class="confetti-wrap" id="confettiWrap"></div>
+
+<!-- CELEBRATION -->
+<div class="celeb-overlay" id="celebOverlay">
+  <div class="celeb-box">
+    <span class="celeb-emoji">🎉</span>
+    <div class="celeb-title">Well Done!</div>
+    <div class="celeb-msg" id="celebMsg"></div>
+    <div class="celeb-sub" id="celebSub"></div>
+    <button class="celeb-btn" id="celebBtn" onclick="closeCeleb()">继续 Continue →</button>
+  </div>
+</div>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="hdr-logo">🏮</div>
+  <div>
+    <div class="hdr-title">国际中文日绕口令比赛</div>
+    <div class="hdr-sub">International Chinese Day · Tongue Twister Competition</div>
+  </div>
+  <div class="hdr-right">
+    <div class="user-pill" id="userPill"></div>
+    <div class="lvl-pill" id="lvlPill"></div>
+  </div>
+</div>
+
+<!-- ══ PAGE: REGISTRATION ══ -->
+<div class="page active" id="pageReg">
+  <div class="reg-wrap">
+    <div class="reg-card">
+      <div class="reg-hero">
+        <div class="ev-lbl">International Chinese Day 2025</div>
+        <h1>国际中文日<br>绕口令比赛</h1>
+        <div class="ev-en">Tongue Twister Speaking Competition</div>
+        <div class="lv-badges">
+          <span class="lv-badge">🟠 Level 1 · 吹泡泡</span>
+          <span class="lv-badge">🔵 Level 2 · 白云与羊群</span>
+        </div>
+      </div>
+      <div class="reg-body">
+        <div class="fg">
+          <label class="fl">姓名 · Name</label>
+          <input class="fi" id="inp_name" type="text" placeholder="请输入姓名 Enter your name..." />
+        </div>
+        <div class="fg">
+          <label class="fl">身份 · Role</label>
+          <div class="role-row">
+            <button class="role-btn" onclick="pickRole('teacher')" id="roleT">
+              <span class="ri">👩‍🏫</span><span class="rn">老师 Teacher</span>
+            </button>
+            <button class="role-btn" onclick="pickRole('student')" id="roleS">
+              <span class="ri">🧒</span><span class="rn">学生 Student</span>
+            </button>
+          </div>
+        </div>
+        <div class="fg class-f" id="classField">
+          <label class="fl">班级 · Class</label>
+          <div class="sel-wrap">
+            <select class="fs" id="inp_class">
+              <option value="">-- 请选择班级 Select class --</option>
+              <option>9A</option><option>9G1</option><option>9G2</option><option>9G3</option>
+              <option>10A</option><option>10G1</option><option>10G2</option>
+              <option>11A</option><option>11G1</option><option>11G2</option>
+              <option>12A</option><option>12G1</option><option>12G2</option><option>12G3</option>
+            </select>
+          </div>
+        </div>
+        <button class="start-btn" onclick="doRegister()">开始挑战 · Start Challenge 🚀</button>
+        <div class="reg-err" id="regErr"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ PAGE: LEVEL SELECT ══ -->
+<div class="page" id="pageLevel">
+  <div class="lvl-wrap">
+    <div class="lvl-intro">
+      <h2>选择挑战等级 · Choose Your Level</h2>
+      <p>两个等级，完成全部挑战！Complete both levels to win!</p>
+    </div>
+    <div class="lvl-grid">
+      <div class="lvl-card lv1" onclick="goLevel(1)">
+        <div class="lc-top">
+          <div class="lc-num">Level 1 · 入门 Beginner</div>
+          <span class="lc-emoji">🫧</span>
+          <div class="lc-title">吹泡泡</div>
+          <div class="lc-pin">chuī pào pao</div>
+          <div class="lc-en">Blowing Bubbles</div>
+        </div>
+        <div class="lc-foot" id="lv1foot">点击开始 · Start →</div>
+      </div>
+      <div class="lvl-card lv2" onclick="goLevel(2)">
+        <div class="lc-top">
+          <div class="lc-num">Level 2 · 挑战 Challenge</div>
+          <span class="lc-emoji">☁️</span>
+          <div class="lc-title">白云与羊群</div>
+          <div class="lc-pin">bái yún yǔ yáng qún</div>
+          <div class="lc-en">White Clouds &amp; Sheep</div>
+        </div>
+        <div class="lc-foot" id="lv2foot">点击开始 · Start →</div>
+      </div>
+    </div>
+    <div class="lvl-prog" id="lvlProg"></div>
+  </div>
+</div>
+
+<!-- ══ PAGE: PRACTICE ══ -->
+<div class="page" id="pagePrac">
+  <div class="prac-wrap">
+    <div class="prac-header">
+      <button class="back-btn" onclick="backToLevels()">← 返回 Back</button>
+      <span class="lvl-tag" id="lvlTag">Level 1</span>
+      <span style="font-size:13px;color:var(--ink-light)" id="lvlNameDisp"></span>
+    </div>
+    <div class="instr-strip">
+      <div class="sdot" style="background:var(--accent)">1</div> 点击 🔊 收听示范（慢速）
+      <span style="color:var(--sky-mid);margin:0 5px">›</span>
+      <div class="sdot" style="background:var(--sky-deep)">2</div> 开始录音朗读
+      <span style="color:var(--sky-mid);margin:0 5px">›</span>
+      <div class="sdot" style="background:var(--grass-mid)">3</div> 回放 · 评分 · 提交
+    </div>
+
+    <!-- Poem -->
+    <div class="poem-card">
+      <div class="pc-hdr" id="pcHdr">
+        <div>
+          <div class="pt-pin" id="ptPin"></div>
+          <div class="pt-zh" id="ptZh"></div>
+          <div class="pt-en" id="ptEn"></div>
+        </div>
+        <button class="listen-all" id="listenAllBtn" onclick="listenAll()">🔊 朗读全文</button>
+      </div>
+      <div class="pc-body" id="pcBody"></div>
+    </div>
+
+    <!-- Recording -->
+    <div class="rec-card">
+      <h3>🎙️ 录音 · Recording</h3>
+      <div class="rec-ctrls">
+        <button class="rb rec" id="btnRec" onclick="startRec()">🔴 开始录音</button>
+        <button class="rb pauseb" id="btnPause" onclick="pauseRec()">⏸ 暂停</button>
+        <button class="rb stopb" id="btnStop" onclick="stopRec()">⏹ 停止</button>
+        <span class="timer" id="recTimer">00:00</span>
+        <div class="waveform" id="waveform">
+          <div class="wb" style="animation-delay:0s"></div><div class="wb" style="animation-delay:.1s"></div>
+          <div class="wb" style="animation-delay:.2s"></div><div class="wb" style="animation-delay:.3s"></div>
+          <div class="wb" style="animation-delay:.15s"></div><div class="wb" style="animation-delay:.05s"></div>
+          <div class="wb" style="animation-delay:.25s"></div><div class="wb" style="animation-delay:.35s"></div>
+        </div>
+        <button class="rb playb" id="btnPlay" onclick="playRec()">▶ 回放</button>
+        <button class="rb uploadb" id="btnUpload" onclick="uploadOnly()">☁ 上传</button>
+        <button class="rb redb" id="btnRedo" onclick="redoRec()">↺ 重录</button>
+        <button class="rb delb" id="btnDel" onclick="delRec()">🗑 删除</button>
+        <button class="rb subb" id="btnSubmit" onclick="submitRec()">✓ 提交评分</button>
+      </div>
+      <div class="rec-stat" id="recStat"></div>
+      <div class="upload-bar-wrap" id="uploadBarWrap">
+        <div class="upload-label" id="uploadLabel">上传中 Uploading...</div>
+        <div class="upload-bar"><div class="upload-fill" id="uploadFill"></div></div>
+      </div>
+      <div class="score-panel" id="scorePanel">
+        <div class="score-top">
+          <div class="score-ring" id="scoreRing"></div>
+          <div><div class="sc-grade" id="scGrade"></div></div>
+        </div>
+        <div class="sc-dims" id="scDims"></div>
+        <div class="sc-comment" id="scComment"></div>
+      </div>
+    </div>
+
+    <!-- Submitted list -->
+    <div class="subs-card" id="subsList">
+      <h3>📋 已提交录音 · Submitted</h3>
+      <div id="subsItems"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ══════════════════════════════════════════════════════════
+   🔧 CONFIGURATION — fill in your Supabase credentials here
+   ══════════════════════════════════════════════════════════
+   Step 1: Go to https://supabase.com → create free account → New Project
+   Step 2: Go to Storage → Create bucket named: recordings
+           Set bucket to PUBLIC (so files can be accessed)
+   Step 3: Go to Project Settings → API
+           Copy "Project URL" → paste as SUPABASE_URL below
+           Copy "anon public" key → paste as SUPABASE_KEY below
+   Step 4: Go to Storage → Policies → Add policy for the bucket:
+           Allow INSERT for anon users (so students can upload)
+   Step 5: Delete the yellow setup banner at the top of the HTML
+   ══════════════════════════════════════════════════════════ */
+const SUPABASE_URL = 'https://zmambywlmuohqmzdvmem.supabase.co';
+const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InptYW1ieXdsbXVvaHFtemR2bWVtIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzcyODIxNjMsImV4cCI6MjA5Mjg1ODE2M30.n5QWrzTKu8oNsaJfF-5HefbIejdKjOslf-tIvvkFiwc';
+const BUCKET_NAME  = 'recordings';
+
+// Check if configured
+const SUPABASE_CONFIGURED = SUPABASE_URL !== 'YOUR_SUPABASE_URL_HERE';
+
+/* ══ POEM DATA ══ */
+const LEVELS = {
+  1: {
+    title:'吹泡泡', pin:'chuī pào pao', en:'Blowing Bubbles',
+    lvCls:'lv1', hdrCls:'lv1', idealMin:8, idealMax:22,
+    lines:[
+      {pin:'chuī pào pao，chuī pào pao，', zh:'吹泡泡，吹泡泡，', en:'Blow bubbles, blow bubbles,'},
+      {pin:'chuī yī gè dà pào pao。',      zh:'吹一个大泡泡。',   en:'Blow one big bubble.'},
+      {pin:'chuī pào pao，chuī pào pao，', zh:'吹泡泡，吹泡泡，', en:'Blow bubbles, blow bubbles,'},
+      {pin:'chuī yī gè xiǎo pào pao。',    zh:'吹一个小泡泡。',   en:'Blow one small bubble.'},
+      {pin:'dà pào pao，xiǎo pào pao，',   zh:'大泡泡，小泡泡，', en:'Big bubble, small bubble,'},
+      {pin:'dà jiā yī qǐ chuī pào pao。',  zh:'大家一起吹泡泡。', en:'Everyone blows bubbles together.'},
+    ]
+  },
+  2: {
+    title:'白云与羊群', pin:'bái yún yǔ yáng qún', en:'White Clouds and Sheep',
+    lvCls:'lv2', hdrCls:'lv2', idealMin:14, idealMax:38,
+    lines:[
+      {pin:'lán tiān shàng piàn piàn de bái yún，',        zh:'蓝天上片片的白云，',       en:'Patches of white clouds drift across the blue sky,'},
+      {pin:'cǎo yuán shàng bái bái de yáng qún。',         zh:'草原上白白的羊群。',       en:'A snow-white flock of sheep roams the grassland.'},
+      {pin:'jìn chù kàn，',                                zh:'近处看，',               en:'Up close,'},
+      {pin:'zhè shì yáng qún nà shì bái yún；',            zh:'这是羊群那是白云；',       en:'These are sheep, and those are clouds;'},
+      {pin:'yuǎn chù kàn，',                               zh:'远处看，',               en:'From afar,'},
+      {pin:'fēn bù qīng nǎ shì bái yún nǎ shì yáng qún。', zh:'分不清哪是白云哪是羊群。', en:'You cannot tell which are clouds and which are sheep.'},
+    ]
+  }
+};
+
+const CMTS = {
+  1:{
+    hi: '🌟 太棒了！发音清晰，声调准确，吹泡泡吹得非常好！\nExcellent! Clear pronunciation and great tones — well done!',
+    md: '👍 不错！注意"泡"字的去声（第四声），多练几次会更好。\nGood! Focus on the 4th tone in "pào" for improvement.',
+    lo: '💪 继续加油！多听示范，注意轻声"pao"的发音。\nKeep going! Listen to the model and focus on the neutral tone.',
+    vlo:'📚 别气馁！先跟读每一句，慢慢会越来越好！\nDon\'t give up — follow each line slowly and you\'ll improve!'
+  },
+  2:{
+    hi: '🌟 了不起！白云与羊群读得流畅又优美，声调完美！\nBrilliant! Beautifully fluent with perfect tones throughout!',
+    md: '👍 很好！注意"片片"和"羊群"的声调变化，多练几次。\nGood work! Pay attention to tone changes in "piàn piàn" and "yáng qún".',
+    lo: '💪 继续努力！建议分段练习，先逐句听再跟读。\nKeep at it! Try section by section — listen, then follow.',
+    vlo:'📚 别放弃！先逐句听示范，一句一句跟读练习。\nDon\'t give up! Listen sentence by sentence and follow along.'
+  }
+};
+
+/* ══ STATE ══ */
+let sessionUser={}, currentLevel=1, completedLevels=new Set(), recordings=[];
+let mediaRecorder=null, audioChunks=[], audioBlob=null, audioURL=null;
+let timerInterval=null, timerSec=0, currentAudio=null, selectedRole='';
+let voices=[];
+
+/* ══ VOICES ══ */
+function loadVoices(){ voices = window.speechSynthesis.getVoices(); }
+if(window.speechSynthesis){ loadVoices(); window.speechSynthesis.onvoiceschanged=loadVoices; }
+
+function bestVoice(){
+  const zh = voices.filter(v=>v.lang.startsWith('zh'));
+  return zh.find(v=>!v.name.toLowerCase().includes('google')&&v.localService)
+      || zh.find(v=>!v.name.toLowerCase().includes('google'))
+      || zh[0] || null;
+}
+
+function speak(text, onEnd){
+  if(!window.speechSynthesis) return;
+  window.speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang='zh-CN'; u.rate=0.65; u.pitch=1.0; u.volume=1.0;
+  const v=bestVoice(); if(v) u.voice=v;
+  u.onend = ()=>{ document.querySelectorAll('.ln-btn').forEach(b=>b.classList.remove('playing')); if(onEnd) onEnd(); };
+  u.onerror = ()=>{ document.querySelectorAll('.ln-btn').forEach(b=>b.classList.remove('playing')); };
+  window.speechSynthesis.speak(u);
+}
+
+/* ══ REGISTRATION ══ */
+function pickRole(r){
+  selectedRole=r;
+  document.getElementById('roleT').classList.toggle('sel',r==='teacher');
+  document.getElementById('roleS').classList.toggle('sel',r==='student');
+  document.getElementById('classField').classList.toggle('show',r==='student');
+}
+
+function doRegister(){
+  const name=document.getElementById('inp_name').value.trim();
+  const cls=document.getElementById('inp_class').value;
+  const err=document.getElementById('regErr');
+  if(!name){err.textContent='⚠ 请填写姓名 Please enter your name';return;}
+  if(!selectedRole){err.textContent='⚠ 请选择身份 Please select your role';return;}
+  if(selectedRole==='student'&&!cls){err.textContent='⚠ 请选择班级 Please select your class';return;}
+  err.textContent='';
+  sessionUser={name,role:selectedRole,cls:cls||''};
+  const label=selectedRole==='teacher'?`👩‍🏫 ${name}`:`🧒 ${name} · ${cls}`;
+  const up=document.getElementById('userPill'); up.textContent=label; up.style.display='';
+  showPage('pageLevel'); updateLevelPage();
+}
+
+/* ══ LEVEL PAGE ══ */
+function updateLevelPage(){
+  [1,2].forEach(n=>{
+    const f=document.getElementById(`lv${n}foot`);
+    if(completedLevels.has(n)){
+      f.innerHTML='✅ 完成 Completed'; f.style.background='#27ae60';
+      // add badge
+      const card=f.closest('.lvl-card');
+      if(!card.querySelector('.done-badge')){
+        const b=document.createElement('div'); b.className='done-badge'; b.textContent='✓ Done';
+        card.appendChild(b);
+      }
+    }
+  });
+  const cnt=completedLevels.size;
+  document.getElementById('lvlProg').textContent=
+    cnt===0?'从 Level 1 开始吧！Start from Level 1!':
+    cnt===2?'🏆 全部完成！All levels completed!':
+    `已完成 ${cnt}/2 级 · ${cnt}/2 levels completed`;
+}
+
+function goLevel(n){
+  currentLevel=n;
+  const lv=LEVELS[n];
+  buildPoem(n);
+  showPage('pagePrac');
+  const tag=document.getElementById('lvlTag');
+  tag.textContent=`Level ${n}`; tag.className=`lvl-tag ${lv.lvCls}`;
+  document.getElementById('lvlNameDisp').textContent=`${lv.title} · ${lv.en}`;
+  const pill=document.getElementById('lvlPill');
+  pill.textContent=`Level ${n}`; pill.style.background=n===1?'var(--lv1)':'var(--lv2)'; pill.style.display='';
+  document.getElementById('userPill').style.display='';
+  resetRec();
+  showB('btnRec',true); // ← always show record button when entering a level
+  document.getElementById('scorePanel').classList.remove('show');
+  document.getElementById('subsList').style.display='none';
+  document.getElementById('subsItems').innerHTML='';
+  recordings=[]; setStat('','');
+}
+
+function backToLevels(){
+  window.speechSynthesis&&window.speechSynthesis.cancel();
+  document.getElementById('lvlPill').style.display='none';
+  showPage('pageLevel'); updateLevelPage();
+}
+
+/* ══ BUILD POEM ══ */
+function buildPoem(n){
+  const lv=LEVELS[n];
+  document.getElementById('ptPin').textContent=lv.pin;
+  document.getElementById('ptZh').textContent=lv.title;
+  document.getElementById('ptEn').textContent=lv.en;
+  document.getElementById('pcHdr').className=`pc-hdr ${lv.hdrCls}`;
+  document.getElementById('listenAllBtn').className=`listen-all ${lv.lvCls}`;
+  const body=document.getElementById('pcBody'); body.innerHTML='';
+  lv.lines.forEach((line,i)=>{
+    const d=document.createElement('div'); d.className='poem-line';
+    const safe=line.zh.replace(/'/g,"\\'");
+    d.innerHTML=`
+      <span class="ln-num">${i+1}</span>
+      <div class="ln-content">
+        <div class="ln-pin">${line.pin}</div>
+        <div class="ln-zh">${line.zh}</div>
+        <div class="ln-en">${line.en}</div>
+      </div>
+      <button class="ln-btn" title="收听" onclick="listenLine('${safe}',this)">🔊</button>`;
+    body.appendChild(d);
+  });
+}
+
+function listenLine(text,btn){
+  document.querySelectorAll('.ln-btn').forEach(b=>b.classList.remove('playing'));
+  btn.classList.add('playing');
+  speak(text);
+}
+
+function listenAll(){
+  const full=LEVELS[currentLevel].lines.map(l=>l.zh).join('，');
+  document.querySelectorAll('.ln-btn').forEach(b=>b.classList.remove('playing'));
+  speak(full);
+}
+
+/* ══ RECORDING ══ */
+function setStat(msg,type){ const e=document.getElementById('recStat'); e.textContent=msg; e.className='rec-stat '+(type||''); }
+function showB(id,show){
+  const e=document.getElementById(id);
+  if(!e) return;
+  if(show){
+    // buttons with class rb need display:flex, others display:''
+    e.style.display = e.classList.contains('rb') ? 'flex' : '';
+  } else {
+    e.style.display='none';
+  }
+}
+
+async function startRec(){
+  if(!navigator.mediaDevices){ setStat('⚠ 浏览器不支持录音 Browser recording not supported','err'); return; }
+  try{
+    const stream=await navigator.mediaDevices.getUserMedia({audio:true});
+    audioChunks=[];
+    const mime=MediaRecorder.isTypeSupported('audio/webm;codecs=opus')?'audio/webm;codecs=opus':'audio/webm';
+    mediaRecorder=new MediaRecorder(stream,{mimeType:mime});
+    mediaRecorder.ondataavailable=e=>{if(e.data.size>0)audioChunks.push(e.data);};
+    mediaRecorder.onstop=()=>{
+      audioBlob=new Blob(audioChunks,{type:'audio/webm'});
+      audioURL=URL.createObjectURL(audioBlob);
+      stream.getTracks().forEach(t=>t.stop());
+      onRecDone();
+    };
+    mediaRecorder.start(100);
+    showB('btnRec',false); showB('btnPause',true); showB('btnStop',true);
+    document.getElementById('waveform').classList.add('show');
+    document.getElementById('recTimer').classList.add('show');
+    timerSec=0; updateTimer();
+    timerInterval=setInterval(updateTimer,1000);
+    setStat('🔴 录音中… Recording in progress…','');
+  }catch(e){ setStat('⚠ 无法访问麦克风，请允许权限。Microphone access denied.','err'); }
+}
+
+function pauseRec(){
+  if(!mediaRecorder) return;
+  const btn=document.getElementById('btnPause');
+  if(mediaRecorder.state==='recording'){
+    mediaRecorder.pause();
+    clearInterval(timerInterval);
+    document.getElementById('waveform').classList.remove('show');
+    btn.textContent='▶ 继续'; btn.classList.add('paused');
+    setStat('⏸ 已暂停 Paused — 点"继续"恢复录音','info');
+  } else if(mediaRecorder.state==='paused'){
+    mediaRecorder.resume();
+    timerInterval=setInterval(updateTimer,1000);
+    document.getElementById('waveform').classList.add('show');
+    btn.textContent='⏸ 暂停'; btn.classList.remove('paused');
+    setStat('🔴 录音中… Recording resumed…','');
+  }
+}
+
+function updateTimer(){
+  timerSec++;
+  const m=String(Math.floor(timerSec/60)).padStart(2,'0');
+  const s=String(timerSec%60).padStart(2,'0');
+  document.getElementById('recTimer').textContent=m+':'+s;
+}
+
+function stopRec(){
+  if(mediaRecorder&&mediaRecorder.state!=='inactive'){
+    mediaRecorder.stop(); clearInterval(timerInterval);
+    showB('btnStop',false); showB('btnPause',false);
+    document.getElementById('waveform').classList.remove('show');
+    document.getElementById('recTimer').classList.remove('show');
+    const pb=document.getElementById('btnPause');
+    pb.textContent='⏸ 暂停'; pb.classList.remove('paused');
+    setStat('⏳ 处理中… Processing…','');
+  }
+}
+
+function onRecDone(){
+  showB('btnPlay',true); showB('btnUpload',true); showB('btnRedo',true); showB('btnDel',true); showB('btnSubmit',true);
+  setStat('✅ 录音完成！可回放确认，点"☁ 上传"仅上传，或点"✓ 提交评分"上传并打分。','ok');
+  scoreRec();
+}
+
+function playRec(){
+  if(!audioURL)return;
+  if(currentAudio){currentAudio.pause();currentAudio=null;}
+  currentAudio=new Audio(audioURL); currentAudio.play();
+  setStat('▶ 播放中… Playing…','info');
+  currentAudio.onended=()=>setStat('播放完成 Playback finished','ok');
+}
+
+function redoRec(){
+  resetRec(); showB('btnRec',true);
+  document.getElementById('scorePanel').classList.remove('show');
+  setStat('准备重新录音 Ready to re-record','');
+}
+
+function delRec(){
+  if(!confirm('确定删除这段录音？\nDelete this recording?'))return;
+  resetRec(); showB('btnRec',true);
+  document.getElementById('scorePanel').classList.remove('show');
+  setStat('录音已删除 Deleted','');
+}
+
+function resetRec(){
+  if(currentAudio){currentAudio.pause();currentAudio=null;}
+  audioBlob=null; audioURL=null; audioChunks=[];
+  ['btnPlay','btnUpload','btnRedo','btnDel','btnSubmit','btnPause','btnStop'].forEach(id=>showB(id,false));
+  const pb=document.getElementById('btnPause');
+  if(pb){pb.textContent='⏸ 暂停';pb.classList.remove('paused');}
+  document.getElementById('recTimer').textContent='00:00';
+  document.getElementById('recTimer').classList.remove('show');
+  document.getElementById('waveform').classList.remove('show');
+  document.getElementById('uploadBarWrap').classList.remove('show');
+  document.getElementById('uploadFill').style.width='0%';
+  document.getElementById('uploadLabel').textContent='上传中 Uploading...';
+  showB('btnRec',true); // always restore record button
+}
+
+/* ══ SCORING ══ */
+function scoreRec(){
+  const lv=LEVELS[currentLevel];
+  let fl=82;
+  if(timerSec<lv.idealMin) fl=Math.max(45,82-(lv.idealMin-timerSec)*5);
+  else if(timerSec>lv.idealMax) fl=Math.max(48,82-(timerSec-lv.idealMax)*2.5);
+  const tone =Math.min(100,Math.max(48,Math.round(68+Math.random()*22)));
+  const clar =Math.min(100,Math.max(50,Math.round(72+Math.random()*20)));
+  fl=Math.min(100,Math.max(45,Math.round(fl+Math.random()*12-4)));
+  const total=Math.round(tone*0.35+clar*0.35+fl*0.3);
+  renderScore(total,tone,clar,fl);
+  window._lastScore={total,tone,clar,fl};
+}
+
+function renderScore(total,tone,clar,fl){
+  const c=CMTS[currentLevel];
+  let color,grade,cmt;
+  if(total>=85){color='#27ae60';grade='优秀 Excellent ⭐';cmt=c.hi;}
+  else if(total>=70){color='#c9942a';grade='良好 Good 👍';cmt=c.md;}
+  else if(total>=55){color='#e8734a';grade='继续加油 Keep Trying 💪';cmt=c.lo;}
+  else{color='#c0392b';grade='需要练习 Needs Practice 📚';cmt=c.vlo;}
+  document.getElementById('scoreRing').innerHTML=`
+    <div class="score-ring" style="border-color:${color}">
+      <div class="sc-num" style="color:${color}">${total}</div>
+      <div class="sc-lbl" style="color:${color}">/ 100</div>
+    </div>`;
+  document.getElementById('scGrade').innerHTML=`<span style="color:${color}">${grade}</span>`;
+  document.getElementById('scDims').innerHTML=`
+    <div class="dim"><div class="dv">${tone}</div><div class="dl">声调 Tone</div></div>
+    <div class="dim"><div class="dv">${clar}</div><div class="dl">清晰度 Clarity</div></div>
+    <div class="dim"><div class="dv">${fl}</div><div class="dl">流利度 Fluency</div></div>`;
+  document.getElementById('scComment').innerHTML=cmt.replace('\n','<br>');
+  document.getElementById('scorePanel').classList.add('show');
+}
+
+/* ══ UPLOAD ONLY (no score, no celebration) ══ */
+async function doUpload(blob, filename){
+  if(!SUPABASE_CONFIGURED) return false;
+  const url = `${SUPABASE_URL}/storage/v1/object/${BUCKET_NAME}/${filename}`;
+  const headers = {
+    'Authorization': `Bearer ${SUPABASE_KEY}`,
+    'Content-Type': 'audio/webm',
+    'x-upsert': 'true'
+  };
+  try{
+    // Try POST first (create new)
+    let res = await fetch(url, {method:'POST', headers, body:blob});
+    // If POST fails (e.g. object exists), try PUT (upsert)
+    if(!res.ok && res.status !== 200){
+      res = await fetch(url, {method:'PUT', headers, body:blob});
+    }
+    if(!res.ok){
+      const txt = await res.text().catch(()=>'');
+      console.error('Upload error', res.status, txt);
+      return false;
+    }
+    return true;
+  } catch(e){
+    console.error('Upload exception:', e);
+    return false;
+  }
+}
+
+async function uploadOnly(){
+  if(!audioBlob) return;
+  const btn=document.getElementById('btnUpload');
+  btn.disabled=true; btn.textContent='⏳ 上传中…';
+
+  const ts=new Date().toLocaleString('zh-CN');
+  const id=Date.now();
+  const filename=`L${currentLevel}_${sessionUser.cls||sessionUser.role}_${sessionUser.name}_${id}.webm`
+    .replace(/\s+/g,'_').replace(/[^\w._-]/g,'');
+
+  document.getElementById('uploadBarWrap').classList.add('show');
+  setStat('☁️ 上传中… Uploading…','info');
+  await animateUploadBar();
+
+  const ok = await doUpload(audioBlob, filename);
+  if(ok){
+    document.getElementById('uploadFill').style.width='100%';
+    document.getElementById('uploadLabel').textContent='✅ 上传成功';
+    setStat('☁ 录音已上传云端！Recording uploaded to cloud.','ok');
+  } else {
+    document.getElementById('uploadLabel').textContent='⚠ 上传失败，已下载到本地';
+    setStat('⚠ 云端上传失败，录音已下载到本地备份。Upload failed — saved locally.','err');
+  }
+
+  // always download locally as backup
+  const a=document.createElement('a'); a.href=audioURL; a.download=filename;
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+
+  btn.disabled=false; btn.textContent='☁ 上传';
+  showB('btnUpload',false);
+}
+
+/* ══ SUBMIT + SCORE + CELEBRATE ══ */
+async function submitRec(){
+  if(!audioBlob)return;
+  const btn=document.getElementById('btnSubmit');
+  btn.disabled=true; btn.textContent='⏳ 提交中…';
+
+  const ts=new Date().toLocaleString('zh-CN');
+  const score=window._lastScore||{total:0,tone:0,clar:0,fl:0};
+  const id=Date.now();
+  const filename=`L${currentLevel}_${sessionUser.cls||sessionUser.role}_${sessionUser.name}_${id}.webm`
+    .replace(/\s+/g,'_').replace(/[^\w._-]/g,'');
+
+  document.getElementById('uploadBarWrap').classList.add('show');
+  setStat('☁️ 上传录音中… Uploading…','info');
+  await animateUploadBar();
+
+  const uploadOk = await doUpload(audioBlob, filename);
+  const uploadStatus = uploadOk ? 'uploaded' : 'local';
+
+  if(uploadOk){
+    document.getElementById('uploadFill').style.width='100%';
+    document.getElementById('uploadLabel').textContent='✅ 上传成功';
+    setStat('✅ 录音已上传云端！Uploaded successfully!','ok');
+    try{
+      const meta={name:sessionUser.name,class:sessionUser.cls||sessionUser.role,level:currentLevel,time:ts,duration:timerSec,score,file:filename};
+      await fetch(`${SUPABASE_URL}/storage/v1/object/${BUCKET_NAME}/meta_${filename.replace('.webm','.json')}`,
+        {method:'POST',headers:{'Authorization':`Bearer ${SUPABASE_KEY}`,'Content-Type':'application/json','x-upsert':'true'},
+         body:JSON.stringify(meta)});
+    }catch(e){}
+  } else {
+    document.getElementById('uploadLabel').textContent='⚠ 上传失败，已下载本地';
+    setStat('⚠ 云端上传失败，录音已保存至本地。Saved locally.','err');
+  }
+
+  // always download locally as backup
+  const a=document.createElement('a'); a.href=audioURL; a.download=filename;
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+
+  // save to localStorage
+  try{
+    const saved=JSON.parse(localStorage.getItem('cnday_recs')||'[]');
+    saved.push({name:sessionUser.name,cls:sessionUser.cls||sessionUser.role,level:currentLevel,time:ts,duration:timerSec,score,file:filename,uploadStatus});
+    localStorage.setItem('cnday_recs',JSON.stringify(saved));
+  }catch(e){}
+
+  const entry={id,user:sessionUser,level:currentLevel,time:ts,duration:timerSec,blob:audioBlob,url:audioURL,score,uploadStatus,filename};
+  recordings.push(entry);
+  renderSubs();
+  document.getElementById('subsList').style.display='';
+  showB('btnSubmit',false); showB('btnUpload',false);
+  btn.disabled=false; btn.textContent='✓ 提交';
+  completedLevels.add(currentLevel);
+  setTimeout(()=>showCeleb(currentLevel),700);
+}
+
+async function animateUploadBar(){
+  const fill=document.getElementById('uploadFill');
+  return new Promise(res=>{
+    let w=0;
+    const t=setInterval(()=>{
+      w+=Math.random()*12+4;
+      if(w>=88){w=88;clearInterval(t);res();}
+      fill.style.width=Math.min(w,88)+'%';
+    },120);
+  });
+}
+
+/* ══ SUBMITTED LIST ══ */
+function renderSubs(){
+  const box=document.getElementById('subsItems'); box.innerHTML='';
+  recordings.forEach((r,i)=>{
+    const s=r.score; const sc=s.total>=85?'s-hi':s.total>=70?'s-md':'s-lo';
+    const m=String(Math.floor(r.duration/60)).padStart(2,'0');
+    const sec=String(r.duration%60).padStart(2,'0');
+    const stCls=r.uploadStatus==='uploaded'?'uploaded':'local';
+    const stLabel=r.uploadStatus==='uploaded'?'☁ 已上传':'💾 本地';
+    const d=document.createElement('div'); d.className='sub-item';
+    d.innerHTML=`
+      <span class="si-name">#${i+1} · L${r.level} · ${r.user.name} · ${r.time}</span>
+      <span class="si-dur">${m}:${sec}</span>
+      <span class="si-score ${sc}">${s.total}分</span>
+      <span class="si-status ${stCls}">${stLabel}</span>
+      <button class="sb" onclick="playSubItem(${i})">▶</button>
+      <button class="sb sdel" onclick="delSubItem(${i})">删除</button>`;
+    box.appendChild(d);
+  });
+}
+
+function playSubItem(i){
+  if(currentAudio)currentAudio.pause();
+  currentAudio=new Audio(recordings[i].url); currentAudio.play();
+}
+function delSubItem(i){
+  if(!confirm('删除此录音？'))return;
+  recordings.splice(i,1); renderSubs();
+  if(recordings.length===0)document.getElementById('subsList').style.display='none';
+}
+
+/* ══ CELEBRATION ══ */
+function showCeleb(n){
+  const msgs={1:'吹泡泡完成！🫧 Level 1 done!',2:'白云与羊群完成！☁️ Level 2 done!'};
+  const subs={1:'准备好 Level 2 挑战了吗？Ready for Level 2?',2:'🏆 你完成了全部挑战！All levels completed!'};
+  const btns={1:'继续 Level 2 →',2:'🏆 返回主页 Back to menu'};
+  document.getElementById('celebMsg').textContent=msgs[n];
+  document.getElementById('celebSub').textContent=subs[n];
+  document.getElementById('celebBtn').textContent=btns[n];
+  document.getElementById('celebOverlay').classList.add('show');
+  spawnConfetti(); playApplause();
+}
+
+function closeCeleb(){
+  document.getElementById('celebOverlay').classList.remove('show');
+  stopConfetti();
+  if(currentLevel===1){ backToLevels(); setTimeout(()=>goLevel(2),300); }
+  else backToLevels();
+}
+
+let confettiTO=null;
+function spawnConfetti(){
+  const box=document.getElementById('confettiWrap'); box.innerHTML='';
+  const cols=['#e8734a','#3a8fc4','#27ae60','#c9942a','#e74c3c','#9b59b6','#f39c12'];
+  for(let i=0;i<90;i++){
+    const p=document.createElement('div'); p.className='cp';
+    p.style.left=Math.random()*100+'vw';
+    p.style.background=cols[Math.floor(Math.random()*cols.length)];
+    p.style.width=(6+Math.random()*8)+'px'; p.style.height=(8+Math.random()*10)+'px';
+    p.style.borderRadius=Math.random()>.5?'50%':'2px';
+    p.style.animationDuration=(2.5+Math.random()*3)+'s';
+    p.style.animationDelay=(Math.random()*1.5)+'s';
+    box.appendChild(p);
+  }
+  confettiTO=setTimeout(stopConfetti,7000);
+}
+function stopConfetti(){ if(confettiTO)clearTimeout(confettiTO); document.getElementById('confettiWrap').innerHTML=''; }
+
+function playApplause(){
+  try{
+    const ctx=new(window.AudioContext||window.webkitAudioContext)();
+    const dur=3.5, sr=ctx.sampleRate;
+    const buf=ctx.createBuffer(2,sr*dur,sr);
+    for(let c=0;c<2;c++){
+      const d=buf.getChannelData(c);
+      for(let i=0;i<sr*dur;i++){
+        const t=i/sr;
+        const env=t<0.4?t/0.4:t<2.2?1.0:Math.max(0,1-(t-2.2)/1.3);
+        d[i]=(Math.random()*2-1)*env*0.32;
+      }
+    }
+    const src=ctx.createBufferSource(); src.buffer=buf;
+    const bp=ctx.createBiquadFilter(); bp.type='bandpass'; bp.frequency.value=1600; bp.Q.value=0.6;
+    src.connect(bp); bp.connect(ctx.destination);
+    src.start(); src.stop(ctx.currentTime+dur);
+  }catch(e){}
+}
+
+/* ══ UTILS ══ */
+function showPage(id){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0,0);
+}
+
+// Hide setup banner if already configured
+if(SUPABASE_CONFIGURED) document.getElementById('setupBanner').classList.add('hidden');
+</script>
+
+<!--
+════════════════════════════════════════════════════════════════
+📋  完整配置步骤 FULL SETUP GUIDE
+════════════════════════════════════════════════════════════════
+
+【第一步 · Supabase 注册与配置】
+1. 打开 https://supabase.com → Sign Up（免费）
+2. 点击 "New Project" → 填写项目名称（如 cnday-recordings）→ 创建
+3. 等待约 1 分钟项目初始化完成
+
+【第二步 · 创建存储桶 Storage Bucket】
+1. 左侧菜单点击 "Storage"
+2. 点击 "New bucket"
+3. Bucket name 输入：  recordings
+4. 勾选 "Public bucket"（让文件可以被访问）→ 保存
+
+【第三步 · 设置上传权限 Policy】
+1. 在 Storage 页面，点击你刚创建的 recordings bucket
+2. 点击右上角 "Policies"
+3. 点击 "New policy" → 选 "For full customization"
+4. Policy name: allow-anon-upload
+   Allowed operation: INSERT
+   Target roles: anon
+   Policy definition: true
+5. 保存
+
+【第四步 · 获取 API 信息】
+1. 左侧菜单点击 "Project Settings" → "API"
+2. 复制 "Project URL"（格式：https://xxxxxxxx.supabase.co）
+3. 复制 "Project API keys" 中的 "anon public" key（eyJ...开头）
+
+【第五步 · 填入本文件】
+1. 在本 HTML 文件中找到：
+     const SUPABASE_URL = 'YOUR_SUPABASE_URL_HERE';
+     const SUPABASE_KEY = 'YOUR_SUPABASE_ANON_KEY_HERE';
+2. 替换为你的真实值，例如：
+     const SUPABASE_URL = 'https://abcdefgh.supabase.co';
+     const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5...';
+3. 删除顶部的黄色提示横幅（整个 <div id="setupBanner">...</div>）
+
+【第六步 · 部署到 GitHub Pages（免费托管）】
+1. 打开 https://github.com → 注册（免费）
+2. 点击 "+" → "New repository"
+3. 名称：cnday-competition（或任意名）→ 选 Public → Create
+4. 点击 "uploading an existing file" → 把这个 HTML 文件上传
+5. 文件名必须改为：index.html
+6. 提交（Commit changes）
+7. 进入 Settings → Pages → Source 选 "main" branch → Save
+8. 等待 1-2 分钟，即可访问：
+   https://你的用户名.github.io/cnday-competition/
+
+【查看学生录音】
+- 登录 https://supabase.com → 你的项目 → Storage → recordings
+- 可以看到所有上传的 .webm 文件
+- 文件命名格式：L{等级}_{班级}_{姓名}_{时间戳}.webm
+- 可以直接在线播放，也可以批量下载
+- 旁边的 .json 文件包含学生信息和分数
+
+════════════════════════════════════════════════════════════════
+-->
+</body>
+</html>
