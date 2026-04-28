@@ -589,7 +589,7 @@ body{font-family:'Noto Sans SC',sans-serif;background:linear-gradient(150deg,#d6
           <div class="pt-zh" id="ptZh"></div>
           <div class="pt-en" id="ptEn"></div>
         </div>
-        <button class="listen-all" id="listenAllBtn" onclick="listenAll()">🔊 朗读全文</button>
+        <button class="listen-all" id="listenAllBtn" onclick="listenAll()">🔊 朗读全文 Listen All</button>
       </div>
       <div class="pc-body" id="pcBody"></div>
     </div>
@@ -598,9 +598,9 @@ body{font-family:'Noto Sans SC',sans-serif;background:linear-gradient(150deg,#d6
     <div class="rec-card">
       <h3>🎙️ 录音 · Recording</h3>
       <div class="rec-ctrls">
-        <button class="rb rec" id="btnRec" onclick="startRec()">🔴 开始录音</button>
-        <button class="rb pauseb" id="btnPause" onclick="pauseRec()">⏸ 暂停</button>
-        <button class="rb stopb" id="btnStop" onclick="stopRec()">⏹ 停止</button>
+        <button class="rb rec" id="btnRec" onclick="startRec()">🔴 开始录音 Record</button>
+        <button class="rb pauseb" id="btnPause" onclick="pauseRec()">⏸ 暂停 Pause</button>
+        <button class="rb stopb" id="btnStop" onclick="stopRec()">⏹ 停止 Stop</button>
         <span class="timer" id="recTimer">00:00</span>
         <div class="waveform" id="waveform">
           <div class="wb" style="animation-delay:0s"></div><div class="wb" style="animation-delay:.1s"></div>
@@ -608,11 +608,11 @@ body{font-family:'Noto Sans SC',sans-serif;background:linear-gradient(150deg,#d6
           <div class="wb" style="animation-delay:.15s"></div><div class="wb" style="animation-delay:.05s"></div>
           <div class="wb" style="animation-delay:.25s"></div><div class="wb" style="animation-delay:.35s"></div>
         </div>
-        <button class="rb playb" id="btnPlay" onclick="playRec()">▶ 回放</button>
-        <button class="rb uploadb" id="btnUpload" onclick="uploadOnly()">☁ 上传</button>
-        <button class="rb redb" id="btnRedo" onclick="redoRec()">↺ 重录</button>
-        <button class="rb delb" id="btnDel" onclick="delRec()">🗑 删除</button>
-        <button class="rb subb" id="btnSubmit" onclick="submitRec()">✓ 提交评分</button>
+        <button class="rb playb" id="btnPlay" onclick="playRec()">▶ 回放 Play</button>
+        <button class="rb uploadb" id="btnUpload" onclick="uploadOnly()">☁ 上传 Upload</button>
+        <button class="rb redb" id="btnRedo" onclick="redoRec()">↺ 重录 Redo</button>
+        <button class="rb delb" id="btnDel" onclick="delRec()">🗑 删除 Delete</button>
+        <button class="rb subb" id="btnSubmit" onclick="submitRec()">✓ 提交评分 Submit</button>
       </div>
       <div class="rec-stat" id="recStat"></div>
       <div class="upload-bar-wrap" id="uploadBarWrap">
@@ -705,28 +705,93 @@ const CMTS = {
 let sessionUser={}, currentLevel=1, completedLevels=new Set(), recordings=[];
 let mediaRecorder=null, audioChunks=[], audioBlob=null, audioURL=null;
 let timerInterval=null, timerSec=0, currentAudio=null, selectedRole='';
-let voices=[];
 
 /* ══ VOICES ══ */
+let voices=[];
 function loadVoices(){ voices = window.speechSynthesis.getVoices(); }
 if(window.speechSynthesis){ loadVoices(); window.speechSynthesis.onvoiceschanged=loadVoices; }
 
+// Priority order: best known natural Chinese voices by name
+const PREFERRED_VOICES = [
+  'Tingting',        // macOS/iOS — most natural Mandarin
+  'Sinji',           // macOS Cantonese (fallback)
+  'Microsoft Xiaoxiao', // Windows — neural, very natural
+  'Microsoft Xiaoyi',
+  'Microsoft Yunxi',
+  'Microsoft Yunyang',
+  'Mei-Jia',         // macOS Traditional Chinese
+  'Google 普通话（中国大陆）',
+  'Google Chinese',
+];
+
 function bestVoice(){
-  const zh = voices.filter(v=>v.lang.startsWith('zh'));
-  return zh.find(v=>!v.name.toLowerCase().includes('google')&&v.localService)
-      || zh.find(v=>!v.name.toLowerCase().includes('google'))
-      || zh[0] || null;
+  if(!voices.length) loadVoices();
+  const zh = voices.filter(v =>
+    v.lang.startsWith('zh') ||
+    v.lang.startsWith('cmn') ||
+    v.name.toLowerCase().includes('chinese') ||
+    v.name.toLowerCase().includes('mandarin')
+  );
+  if(!zh.length) return null;
+
+  // Try preferred voices in priority order
+  for(const pref of PREFERRED_VOICES){
+    const found = zh.find(v => v.name.includes(pref));
+    if(found) return found;
+  }
+  // Prefer local/native over network voices (less robotic latency)
+  const local = zh.find(v => v.localService);
+  if(local) return local;
+  return zh[0];
 }
 
 function speak(text, onEnd){
   if(!window.speechSynthesis) return;
   window.speechSynthesis.cancel();
-  const u = new SpeechSynthesisUtterance(text);
-  u.lang='zh-CN'; u.rate=0.65; u.pitch=1.0; u.volume=1.0;
-  const v=bestVoice(); if(v) u.voice=v;
-  u.onend = ()=>{ document.querySelectorAll('.ln-btn').forEach(b=>b.classList.remove('playing')); if(onEnd) onEnd(); };
-  u.onerror = ()=>{ document.querySelectorAll('.ln-btn').forEach(b=>b.classList.remove('playing')); };
-  window.speechSynthesis.speak(u);
+
+  // Split into shorter sentences for more natural phrasing
+  const segments = text.split(/[，。；？！,;?!]/g).filter(s=>s.trim().length>0);
+  const voice = bestVoice();
+
+  let idx = 0;
+  function speakNext(){
+    if(idx >= segments.length){
+      document.querySelectorAll('.ln-btn').forEach(b=>b.classList.remove('playing'));
+      if(onEnd) onEnd();
+      return;
+    }
+    const seg = segments[idx++];
+    const u = new SpeechSynthesisUtterance(seg.trim());
+    u.lang    = 'zh-CN';
+    u.rate    = 0.72;   // slightly faster than 0.65 — more natural rhythm
+    u.pitch   = 1.05;   // very slight lift — sounds less robotic
+    u.volume  = 1.0;
+    if(voice) u.voice = voice;
+
+    // Small natural pause between phrases
+    u.onend = () => {
+      setTimeout(speakNext, 80);
+    };
+    u.onerror = () => {
+      document.querySelectorAll('.ln-btn').forEach(b=>b.classList.remove('playing'));
+    };
+    window.speechSynthesis.speak(u);
+  }
+
+  // If text is a single short segment, speak directly (no split needed)
+  if(segments.length <= 1){
+    const u = new SpeechSynthesisUtterance(text.trim());
+    u.lang   = 'zh-CN';
+    u.rate   = 0.72;
+    u.pitch  = 1.05;
+    u.volume = 1.0;
+    if(voice) u.voice = voice;
+    u.onend  = ()=>{ document.querySelectorAll('.ln-btn').forEach(b=>b.classList.remove('playing')); if(onEnd) onEnd(); };
+    u.onerror= ()=>{ document.querySelectorAll('.ln-btn').forEach(b=>b.classList.remove('playing')); };
+    window.speechSynthesis.speak(u);
+  } else {
+    speakNext();
+  }
 }
 
 /* ══ REGISTRATION ══ */
@@ -877,13 +942,13 @@ function pauseRec(){
     mediaRecorder.pause();
     clearInterval(timerInterval);
     document.getElementById('waveform').classList.remove('show');
-    btn.textContent='▶ 继续'; btn.classList.add('paused');
-    setStat('⏸ 已暂停 Paused — 点"继续"恢复录音','info');
+    btn.textContent='▶ 继续 Resume'; btn.classList.add('paused');
+    setStat('⏸ 已暂停 Paused — 点"继续 Resume"恢复录音','info');
   } else if(mediaRecorder.state==='paused'){
     mediaRecorder.resume();
     timerInterval=setInterval(updateTimer,1000);
     document.getElementById('waveform').classList.add('show');
-    btn.textContent='⏸ 暂停'; btn.classList.remove('paused');
+    btn.textContent='⏸ 暂停 Pause'; btn.classList.remove('paused');
     setStat('🔴 录音中… Recording resumed…','');
   }
 }
@@ -902,14 +967,14 @@ function stopRec(){
     document.getElementById('waveform').classList.remove('show');
     document.getElementById('recTimer').classList.remove('show');
     const pb=document.getElementById('btnPause');
-    pb.textContent='⏸ 暂停'; pb.classList.remove('paused');
+    pb.textContent='⏸ 暂停 Pause'; pb.classList.remove('paused');
     setStat('⏳ 处理中… Processing…','');
   }
 }
 
 function onRecDone(){
   showB('btnPlay',true); showB('btnUpload',true); showB('btnRedo',true); showB('btnDel',true); showB('btnSubmit',true);
-  setStat('✅ 录音完成！可回放确认，点"☁ 上传"仅上传，或点"✓ 提交评分"上传并打分。','ok');
+  setStat('✅ 录音完成 Recording done！回放确认后，点"☁ 上传 Upload"仅上传，或点"✓ 提交评分 Submit"上传并打分。','ok');
   scoreRec();
 }
 
@@ -939,7 +1004,7 @@ function resetRec(){
   audioBlob=null; audioURL=null; audioChunks=[];
   ['btnPlay','btnUpload','btnRedo','btnDel','btnSubmit','btnPause','btnStop'].forEach(id=>showB(id,false));
   const pb=document.getElementById('btnPause');
-  if(pb){pb.textContent='⏸ 暂停';pb.classList.remove('paused');}
+  if(pb){pb.textContent='⏸ 暂停 Pause';pb.classList.remove('paused');}
   document.getElementById('recTimer').textContent='00:00';
   document.getElementById('recTimer').classList.remove('show');
   document.getElementById('waveform').classList.remove('show');
@@ -1015,7 +1080,7 @@ async function doUpload(blob, filename){
 async function uploadOnly(){
   if(!audioBlob) return;
   const btn=document.getElementById('btnUpload');
-  btn.disabled=true; btn.textContent='⏳ 上传中…';
+  btn.disabled=true; btn.textContent='⏳ 上传中… Uploading…';
 
   const ts=new Date().toLocaleString('zh-CN');
   const id=Date.now();
@@ -1029,18 +1094,18 @@ async function uploadOnly(){
   const ok = await doUpload(audioBlob, filename);
   if(ok){
     document.getElementById('uploadFill').style.width='100%';
-    document.getElementById('uploadLabel').textContent='✅ 上传成功';
+    document.getElementById('uploadLabel').textContent='✅ 上传成功 Upload complete';
     setStat('☁ 录音已上传云端！Recording uploaded to cloud.','ok');
   } else {
-    document.getElementById('uploadLabel').textContent='⚠ 上传失败，已下载到本地';
-    setStat('⚠ 云端上传失败，录音已下载到本地备份。Upload failed — saved locally.','err');
+    document.getElementById('uploadLabel').textContent='⚠ 上传失败 Upload failed，已下载到本地 Saved locally';
+    setStat('⚠ 云端上传失败，录音已下载到本地备份。Cloud upload failed — saved locally.','err');
   }
 
   // always download locally as backup
   const a=document.createElement('a'); a.href=audioURL; a.download=filename;
   document.body.appendChild(a); a.click(); document.body.removeChild(a);
 
-  btn.disabled=false; btn.textContent='☁ 上传';
+  btn.disabled=false; btn.textContent='☁ 上传 Upload';
   showB('btnUpload',false);
 }
 
@@ -1048,7 +1113,7 @@ async function uploadOnly(){
 async function submitRec(){
   if(!audioBlob)return;
   const btn=document.getElementById('btnSubmit');
-  btn.disabled=true; btn.textContent='⏳ 提交中…';
+  btn.disabled=true; btn.textContent='⏳ 提交中… Submitting…';
 
   const ts=new Date().toLocaleString('zh-CN');
   const score=window._lastScore||{total:0,tone:0,clar:0,fl:0};
@@ -1065,7 +1130,7 @@ async function submitRec(){
 
   if(uploadOk){
     document.getElementById('uploadFill').style.width='100%';
-    document.getElementById('uploadLabel').textContent='✅ 上传成功';
+    document.getElementById('uploadLabel').textContent='✅ 上传成功 Upload complete';
     setStat('✅ 录音已上传云端！Uploaded successfully!','ok');
     try{
       const meta={name:sessionUser.name,class:sessionUser.cls||sessionUser.role,level:currentLevel,time:ts,duration:timerSec,score,file:filename};
@@ -1074,8 +1139,8 @@ async function submitRec(){
          body:JSON.stringify(meta)});
     }catch(e){}
   } else {
-    document.getElementById('uploadLabel').textContent='⚠ 上传失败，已下载本地';
-    setStat('⚠ 云端上传失败，录音已保存至本地。Saved locally.','err');
+    document.getElementById('uploadLabel').textContent='⚠ 上传失败 Upload failed，已下载本地 Saved locally';
+    setStat('⚠ 云端上传失败，录音已保存至本地。Cloud upload failed — saved locally.','err');
   }
 
   // always download locally as backup
@@ -1094,7 +1159,7 @@ async function submitRec(){
   renderSubs();
   document.getElementById('subsList').style.display='';
   showB('btnSubmit',false); showB('btnUpload',false);
-  btn.disabled=false; btn.textContent='✓ 提交';
+  btn.disabled=false; btn.textContent='✓ 提交评分 Submit';
   completedLevels.add(currentLevel);
   setTimeout(()=>showCeleb(currentLevel),700);
 }
@@ -1119,15 +1184,15 @@ function renderSubs(){
     const m=String(Math.floor(r.duration/60)).padStart(2,'0');
     const sec=String(r.duration%60).padStart(2,'0');
     const stCls=r.uploadStatus==='uploaded'?'uploaded':'local';
-    const stLabel=r.uploadStatus==='uploaded'?'☁ 已上传':'💾 本地';
+    const stLabel=r.uploadStatus==='uploaded'?'☁ 已上传 Uploaded':'💾 本地 Local';
     const d=document.createElement('div'); d.className='sub-item';
     d.innerHTML=`
       <span class="si-name">#${i+1} · L${r.level} · ${r.user.name} · ${r.time}</span>
       <span class="si-dur">${m}:${sec}</span>
       <span class="si-score ${sc}">${s.total}分</span>
       <span class="si-status ${stCls}">${stLabel}</span>
-      <button class="sb" onclick="playSubItem(${i})">▶</button>
-      <button class="sb sdel" onclick="delSubItem(${i})">删除</button>`;
+      <button class="sb" onclick="playSubItem(${i})">▶ 播放 Play</button>
+      <button class="sb sdel" onclick="delSubItem(${i})">🗑 删除 Delete</button>`;
     box.appendChild(d);
   });
 }
@@ -1137,7 +1202,7 @@ function playSubItem(i){
   currentAudio=new Audio(recordings[i].url); currentAudio.play();
 }
 function delSubItem(i){
-  if(!confirm('删除此录音？'))return;
+  if(!confirm('删除此录音？\nDelete this recording?'))return;
   recordings.splice(i,1); renderSubs();
   if(recordings.length===0)document.getElementById('subsList').style.display='none';
 }
